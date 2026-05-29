@@ -1,0 +1,9 @@
+{
+  "BOT_TOKEN": "your_telegram_bot_token",
+  "BARK_KEY": "your_bark_device_key",
+  "SYSINFO_CMD": "",
+  "ZSXQ_GROUP_ID": "your_zsxq_group_id",
+  "ZSXQ_COOKIE": "your_zsxq_cookie",
+  "ZSXQ_TOPIC_NUM": "4",
+  "API_PORT": 3000
+}

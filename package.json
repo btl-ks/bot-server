@@ -1,0 +1,15 @@
+{
+  "name": "bot-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "grammy": "^1.30.0",
+    "node-cron": "^3.0.0",
+    "node-fetch": "^3.3.2",
+    "p-limit": "^6.2.0"
+  }
+}

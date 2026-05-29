@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "id": "zsxq",
+      "enabled": true,
+      "schedule": "0 8,12,16,20 * * *"
+    },
+    {
+      "id": "water",
+      "enabled": true,
+      "schedule": "*/30 8-23 * * *"
+    },
+    {
+      "id": "fund_monitor",
+      "enabled": true,
+      "schedule": "*/30 * * * *"
+    }
+  ]
+}
