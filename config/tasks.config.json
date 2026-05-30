@@ -14,6 +14,11 @@
       "id": "fund_monitor",
       "enabled": true,
       "schedule": "*/30 * * * *"
+    },
+    {
+      "id": "ledger_backup",
+      "enabled": true,
+      "schedule": "30 6 * * *"
     }
   ]
 }

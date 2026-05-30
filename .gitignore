@@ -1,3 +1,4 @@
 node_modules/
 config/config.local.json
 fund_state.json
+data/
