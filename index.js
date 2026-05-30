@@ -1,3 +1,6 @@
+const _log = console.log.bind(console);
+console.log = (...args) => _log(`[${new Date().toLocaleString('ja-JP', { hour12: false })}]`, ...args);
+
 import { scheduler, terminate } from './tasks/scheduler.js';
 import { startBot, bot } from './bot/index.js';
 import { setBot } from './services.js';
