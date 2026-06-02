@@ -80,6 +80,15 @@ export function startApiServer(port = 3000) {
     }
   });
 
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`[API] 端口 ${port} 已被占用，启动失败。请检查是否有重复进程运行。`);
+      process.exit(1);
+    } else {
+      console.error('[API] 服务器错误:', err);
+    }
+  });
+
   server.listen(port, () => {
     console.log(`[API] 服务已启动: http://localhost:${port}`);
     console.log('[API] GET  /api/tasks            — 查询所有任务');
