@@ -13,7 +13,7 @@ const PORT = config.API_PORT ?? 3000;
 // 启动前智能同步：谁新用谁
 try {
   console.log('[备份] 检查数据同步状态...');
-  const r = smartSync();
+  const r = await smartSync();
   if (r.action === 'upload')
     console.log(`[备份] 本地较新，已上传：${r.tag}`);
   else if (r.action === 'import')

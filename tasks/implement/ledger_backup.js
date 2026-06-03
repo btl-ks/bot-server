@@ -6,7 +6,7 @@ export class LedgerBackupTask {
   schedule() { return this._schedule; }
 
   async run() {
-    const result = smartSync();
+    const result = await smartSync();
     if (result.action === 'upload')
       console.log(`[备份] 本地较新，已上传：${result.tag}`);
     else if (result.action === 'import')

@@ -294,7 +294,7 @@ export function registerLedgerCommands(bot) {
   bot.command('sync', async (ctx) => {
     await ctx.reply('🔄 正在与 Google Drive 同步...');
     try {
-      const r = smartSync();
+      const r = await smartSync();
       if (r.action === 'upload')
         await ctx.reply(`✅ 本地数据较新\n已上传备份：${r.tag}`);
       else if (r.action === 'import')

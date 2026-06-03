@@ -1,9 +1,12 @@
-import { execSync } from 'node:child_process';
+import { exec } from 'node:child_process';
+import { promisify } from 'node:util';
 import { writeFileSync, readFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import config from '../../config.js';
 import { getAllIncomes, getAllExpenses, importIncomeRow, importExpenseRow, getLatestRecordTime } from './db.js';
+
+const execAsync = promisify(exec);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BACKUP_DIR = join(__dirname, '../../data/backup');
@@ -56,16 +59,16 @@ export function exportCsv(chatId = null) {
 
 // ── Google Drive 上传 ──────────────────────────────────────────────────────
 
-export function uploadToGdrive(incomeFile, expenseFile) {
-  execSync(`rclone copy "${incomeFile}" "${GDRIVE_REMOTE}/"`, { stdio: 'pipe' });
-  execSync(`rclone copy "${expenseFile}" "${GDRIVE_REMOTE}/"`, { stdio: 'pipe' });
+export async function uploadToGdrive(incomeFile, expenseFile) {
+  await execAsync(`rclone copy "${incomeFile}" "${GDRIVE_REMOTE}/"`);
+  await execAsync(`rclone copy "${expenseFile}" "${GDRIVE_REMOTE}/"`);
 }
 
 // ── Google Drive 下载 ──────────────────────────────────────────────────────
 
-export function syncFromGdrive() {
+export async function syncFromGdrive() {
   mkdirSync(BACKUP_DIR, { recursive: true });
-  execSync(`rclone copy "${GDRIVE_REMOTE}/" "${BACKUP_DIR}/"`, { stdio: 'pipe' });
+  await execAsync(`rclone copy "${GDRIVE_REMOTE}/" "${BACKUP_DIR}/"`);
 }
 
 // ── 导入最新备份 ───────────────────────────────────────────────────────────
@@ -97,9 +100,9 @@ export function importLatestBackup() {
 // ── 双向智能同步 ────────────────────────────────────────────────────────────
 // 比较 GDrive 最新 CSV 时间戳 vs 本地 DB 最新记录时间，谁新谁赢
 
-function getLatestGdriveTag() {
-  const out = execSync(`rclone lsf "${GDRIVE_REMOTE}/"`, { stdio: 'pipe' }).toString();
-  const files = out.trim().split('\n').filter(f => f.startsWith('income_') && f.endsWith('.csv'));
+async function getLatestGdriveTag() {
+  const { stdout } = await execAsync(`rclone lsf "${GDRIVE_REMOTE}/"`);
+  const files = stdout.trim().split('\n').filter(f => f.startsWith('income_') && f.endsWith('.csv'));
   if (!files.length) return null;
   return files.sort().at(-1).match(/income_(.+)\.csv/)?.[1] ?? null; // "2026-05-30_063000"
 }
@@ -115,9 +118,9 @@ function toDate(str) {
   return new Date(s + '+09:00');
 }
 
-export function smartSync() {
+export async function smartSync() {
   let gdriveTag = null;
-  try { gdriveTag = getLatestGdriveTag(); } catch { /* rclone 未配置或无网络 */ }
+  try { gdriveTag = await getLatestGdriveTag(); } catch { /* rclone 未配置或无网络 */ }
 
   const dbTimeStr  = getLatestRecordTime();
   const gdriveDate = toDate(gdriveTag);
@@ -129,26 +132,34 @@ export function smartSync() {
 
   // 只有 GDrive 有数据 → 导入
   if (gdriveDate && !dbDate) {
-    syncFromGdrive();
+    console.log('[备份] 开始从 GDrive 下载...');
+    await syncFromGdrive();
+    console.log('[备份] 下载完成，开始导入...');
     return { action: 'import', ...importLatestBackup() };
   }
 
   // 只有本地有数据 → 上传
   if (dbDate && !gdriveDate) {
     const { incomeFile, expenseFile, tag } = exportCsv();
-    uploadToGdrive(incomeFile, expenseFile);
+    console.log('[备份] 开始上传至 GDrive...');
+    await uploadToGdrive(incomeFile, expenseFile);
+    console.log('[备份] 上传完成');
     return { action: 'upload', tag };
   }
 
   // 两端都有数据：比较时间
   if (gdriveDate > dbDate) {
-    syncFromGdrive();
+    console.log('[备份] 开始从 GDrive 下载...');
+    await syncFromGdrive();
+    console.log('[备份] 下载完成，开始导入...');
     return { action: 'import', ...importLatestBackup() };
   }
 
   if (dbDate > gdriveDate) {
     const { incomeFile, expenseFile, tag } = exportCsv();
-    uploadToGdrive(incomeFile, expenseFile);
+    console.log('[备份] 开始上传至 GDrive...');
+    await uploadToGdrive(incomeFile, expenseFile);
+    console.log('[备份] 上传完成');
     return { action: 'upload', tag };
   }
 
